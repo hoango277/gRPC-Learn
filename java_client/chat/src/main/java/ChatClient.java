@@ -23,7 +23,6 @@ public class ChatClient {
                 .forAddress("localhost", 50051).usePlaintext().build();
         ChatServiceGrpc.ChatServiceStub async = ChatServiceGrpc.newStub(channel);
 
-        // Mở stream #1: bidi chat
         StreamObserver<ChatMessage> chatReq = async.chat(new StreamObserver<ChatMessage>() {
             @Override public void onNext(ChatMessage value) {
                 System.out.println("[server] " + value.getText());
@@ -32,7 +31,6 @@ public class ChatClient {
             @Override public void onCompleted() { System.out.println("Chat stream completed."); }
         });
 
-        // Thread nhập chat từ console
         Thread chatInput = new Thread(() -> {
             try (BufferedReader br = new BufferedReader(new InputStreamReader(System.in))) {
                 System.out.println("Type to chat. Commands: /sendfile to upload, /quit to exit.");
@@ -51,7 +49,6 @@ public class ChatClient {
         channel.shutdownNow().awaitTermination(3, TimeUnit.SECONDS);
     }
 
-    // Mở stream #2: upload file (client-streaming) đồng thời với chat
     private static void startUpload(ChatServiceGrpc.ChatServiceStub async, String path) {
         CountDownLatch done = new CountDownLatch(1);
 
