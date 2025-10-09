@@ -12,7 +12,6 @@ class ChatService(chat_pb2_grpc.ChatServiceServicer):
             )
             yield reply
 
-    # Upload: client-streaming; cộng dồn bytes và trả về trạng thái
     def Upload(self, request_iterator, context):
         total, name = 0, ""
         for chunk in request_iterator:
