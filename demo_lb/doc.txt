@@ -1,0 +1,1 @@
+docker run --rm -p 10000:10000 -v C:\Work\school\LTM\demo\demo_lb\envoy.yaml:/etc/envoy/envoy.yaml envoyproxy/envoy:v1.31-latest
