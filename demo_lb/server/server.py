@@ -1,6 +1,6 @@
 import os, grpc
 from concurrent import futures
-from lb import lb_pb2, lb_pb2_grpc
+import lb_pb2, lb_pb2_grpc
 
 ID=os.getenv("INSTANCE_ID","s1")
 class S(lb_pb2_grpc.LBServiceServicer):

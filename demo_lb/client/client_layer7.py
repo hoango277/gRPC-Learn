@@ -1,7 +1,7 @@
 import grpc
-from lb import lb_pb2, lb_pb2_grpc
+import lb_pb2, lb_pb2_grpc
 
-ch = grpc.insecure_channel("127.0.0.1:50051")   # chỉ s1
+ch = grpc.insecure_channel("127.0.0.1:10000")
 stub = lb_pb2_grpc.LBServiceStub(ch)
 
 for i in range(9):

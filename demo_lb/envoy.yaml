@@ -1,6 +1,7 @@
 static_resources:
   listeners:
-  - name: l
+  # L7 gRPC proxy (so sánh: round-robin per RPC)
+  - name: l7
     address: { socket_address: { address: 0.0.0.0, port_value: 10000 } }
     filter_chains:
     - filters:
@@ -8,22 +9,54 @@ static_resources:
         typed_config:
           "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
           stat_prefix: hcm
+          codec_type: AUTO
           http2_protocol_options: {}
           route_config:
             name: r
             virtual_hosts:
             - name: v
               domains: ["*"]
-              routes: [{ match: { prefix: "/" }, route: { cluster: back } }]
+              routes:
+              - match: { prefix: "/" }
+                route: { cluster: back_l7 }
+          http_filters:
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  # L4 TCP proxy (so sánh: sticky per TCP connection)
+  - name: l4
+    address: { socket_address: { address: 0.0.0.0, port_value: 11000 } }
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.tcp_proxy
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.tcp_proxy.v3.TcpProxy
+          stat_prefix: tcp
+          cluster: back_l4
+
   clusters:
-  - name: back
-    type: STATIC
+  - name: back_l7
+    type: STRICT_DNS
     lb_policy: ROUND_ROBIN
+    dns_lookup_family: V4_ONLY
+    connect_timeout: 1s
     http2_protocol_options: {}
     load_assignment:
-      cluster_name: back
+      cluster_name: back_l7
       endpoints:
       - lb_endpoints:
-        - endpoint: { address: { socket_address: { address: 127.0.0.1, port_value: 50051 } } }
-        - endpoint: { address: { socket_address: { address: 127.0.0.1, port_value: 50052 } } }
-        - endpoint: { address: { socket_address: { address: 127.0.0.1, port_value: 50053 } } }
+        - endpoint: { address: { socket_address: { address: host.docker.internal, port_value: 50051 } } }
+        - endpoint: { address: { socket_address: { address: host.docker.internal, port_value: 50052 } } }
+
+  - name: back_l4
+    type: STRICT_DNS
+    lb_policy: ROUND_ROBIN
+    dns_lookup_family: V4_ONLY
+    connect_timeout: 1s
+    load_assignment:
+      cluster_name: back_l4
+      endpoints:
+      - lb_endpoints:
+        - endpoint: { address: { socket_address: { address: host.docker.internal, port_value: 50051 } } }
+        - endpoint: { address: { socket_address: { address: host.docker.internal, port_value: 50052 } } }

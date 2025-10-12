@@ -1,0 +1,5 @@
+unknown shorthand flag: 'q' in -q
+
+Usage:  docker rm [OPTIONS] CONTAINER [CONTAINER...]
+
+Run 'docker rm --help' for more information
